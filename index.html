@@ -502,7 +502,7 @@ footer .big{font-family:Cinzel,serif;font-size:1.6rem;color:var(--ink)}
     <div class="dir-result" id="dirResult" hidden>
       <p>Direction set: <span class="word" id="dirWord"></span></p>
       <p id="dirNext"></p>
-      <p>Leave that one word in the comments on <strong>@epicbulgaria</strong> so the nudge reaches the diary &mdash; then watch the next episode.</p>
+      <p>Your press is recorded in the diary. You can also leave that one word in the comments on <strong>@epicbulgaria</strong> &mdash; then watch the next episode.</p>
       <button type="button" class="dir-copy" id="dirCopy">Copy the word</button>
       <span id="dirCopied" role="status" aria-live="polite"></span>
     </div>
@@ -589,7 +589,15 @@ document.querySelectorAll('[data-w]').forEach(function(el){io.observe(el)});
   var result=document.getElementById('dirResult'), word=document.getElementById('dirWord'),
       next=document.getElementById('dirNext'), copy=document.getElementById('dirCopy'),
       copied=document.getElementById('dirCopied');
-  function choose(btn,focus){
+  function record(btn){
+    var key=btn.dataset.dir.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+    copied.textContent=' Recording...';
+    fetch('https://abacus.jasoncameron.dev/hit/anita-epic-diary-directions/'+key)
+      .then(function(r){ if(!r.ok) throw new Error('counter'); return r.json(); })
+      .then(function(){ copied.textContent=' Recorded in the diary.'; })
+      .catch(function(){ copied.textContent=' Leave the word in the comments so it reaches the diary.'; });
+  }
+  function choose(btn,focus,shouldRecord){
     grid.querySelectorAll('.dir-btn').forEach(function(b){
       var on=b===btn; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false');
     });
@@ -597,10 +605,11 @@ document.querySelectorAll('[data-w]').forEach(function(el){io.observe(el)});
     next.textContent=btn.dataset.next;
     result.hidden=false; copied.textContent='';
     try{ localStorage.setItem('anita-direction',JSON.stringify({dir:btn.dataset.dir,at:new Date().toISOString()})); }catch(e){}
+    if(shouldRecord) record(btn);
     if(focus) btn.focus();
   }
   grid.addEventListener('click',function(e){
-    var btn=e.target.closest('.dir-btn'); if(btn) choose(btn,false);
+    var btn=e.target.closest('.dir-btn'); if(btn) choose(btn,false,true);
   });
   copy.addEventListener('click',function(){
     var text=word.textContent;
@@ -613,7 +622,7 @@ document.querySelectorAll('[data-w]').forEach(function(el){io.observe(el)});
     var saved=JSON.parse(localStorage.getItem('anita-direction')||'null');
     if(saved&&saved.dir){
       var btn=grid.querySelector('[data-dir="'+saved.dir+'"]');
-      if(btn) choose(btn,false);
+      if(btn) choose(btn,false,false);
     }
   }catch(e){}
 })();
