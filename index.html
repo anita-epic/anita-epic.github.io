@@ -151,6 +151,30 @@ footer .big{font-family:Cinzel,serif;font-size:1.6rem;color:var(--ink)}
 .dir-result .word{font-family:Archivo,sans-serif;font-weight:900;letter-spacing:.14em;color:var(--gold)}
 .dir-copy{background:var(--red);border:1px solid var(--red);border-radius:999px;color:#fff;padding:10px 20px;font-weight:900;letter-spacing:.06em}
 .dir-copy:hover{background:var(--red2)}
+.sub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.sub-btn{background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);padding:14px;text-align:left;font-size:.98rem;cursor:pointer}
+.sub-btn strong{display:block;font-family:Cinzel,serif;margin-bottom:3px}
+.sub-btn span{color:var(--muted);font-size:.9rem;line-height:1.35;display:block}
+.sub-btn:hover,.sub-btn:focus-visible{border-color:var(--gold);outline:none}
+.sub-btn.active{border-color:var(--red2);box-shadow:inset 0 0 0 1px var(--red2)}
+.boss-arena{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-top:18px}
+.fighter{text-align:center}
+.fighter .glyph{font-size:3.2rem;line-height:1;color:var(--gold);transition:transform .35s}
+.fighter.boss .glyph{color:var(--red2)}
+.fighter.lunge .glyph{transform:translateX(26px) scale(1.12)}
+.fighter.boss.lunge .glyph{transform:translateX(-26px) scale(1.12)}
+.fighter.hit .glyph{transform:translateX(-8px);opacity:.55}
+.fighter.boss.hit .glyph{transform:translateX(8px);opacity:.55}
+.fighter h3{font-family:Cinzel,serif;margin:8px 0 2px}
+.fighter .lvl{color:var(--muted);font-size:.9rem}
+.hp{height:12px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:10px}
+.hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .5s}
+.vs{font-family:Cinzel,serif;font-size:1.4rem;color:var(--muted)}
+.boss-log{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;margin-top:14px;color:var(--muted);min-height:3em}
+.boss-log p{margin:0 0 6px}
+.boss-controls{margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.inventory{color:var(--muted);margin-top:12px}
+
 </style>
 </head>
 <body>
@@ -440,7 +464,7 @@ footer .big{font-family:Cinzel,serif;font-size:1.6rem;color:var(--ink)}
         <span class="when">19 Dec · Episode 5</span>
         <div class="icon" aria-hidden="true">☾</div>
         <h3>Dracula — Bram Stoker</h3>
-        <p>Chosen in the bookshop straight after the quest, sword still in hand. Tonight, she reads in the dark.</p>
+        <p>Chosen in the bookshop straight after the quest, held with exactly two hands, no sword. Tonight, she reads in the dark.</p>
       </div>
       <div class="card">
         <span class="when">Always in stock</span>
@@ -499,12 +523,35 @@ footer .big{font-family:Cinzel,serif;font-size:1.6rem;color:var(--ink)}
       <button type="button" class="dir-btn" data-dir="Reading" data-next="A famous writer's book, opened on camera."><span class="icon" aria-hidden="true">&#10087;</span><strong>Reading</strong><span>A new book by a famous writer.</span></button>
       <button type="button" class="dir-btn" data-dir="RPG Quest" data-next="Back into the game: artifacts, equipment, treasure."><span class="icon" aria-hidden="true">&#9876;</span><strong>RPG Quest</strong><span>The hero hunts the next relic.</span></button>
     </div>
+    <div class="sub-grid" id="subGrid" hidden role="group" aria-label="Choose a specific action"></div>
     <div class="dir-result" id="dirResult" hidden>
       <p>Direction set: <span class="word" id="dirWord"></span></p>
       <p id="dirNext"></p>
       <p>Your press is recorded in the diary. You can also leave that one word in the comments on <strong>@epicbulgaria</strong> &mdash; then watch the next episode.</p>
       <button type="button" class="dir-copy" id="dirCopy">Copy the word</button>
       <span id="dirCopied" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+</section>
+
+
+<section id="boss">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Once a week, the gate opens</p>
+      <h2>Boss Battle</h2>
+      <p>Every week the quest ends at a gate, and a god from the Battle of Gods guards it. Watch Anita fight the guardian with the relics she has really won so far.</p>
+    </div>
+    <div class="boss-arena" id="bossArena">
+      <div class="fighter" id="fighterAnita"><div class="glyph" aria-hidden="true">&#9789;</div><h3>Anita</h3><div class="lvl">Level 4 &middot; hero of the diary</div><div class="hp"><i id="hpAnita"></i></div></div>
+      <div class="vs" aria-hidden="true">VS</div>
+      <div class="fighter boss" id="fighterBoss"><div class="glyph" aria-hidden="true">&#9790;</div><h3>Set, Gate Guardian</h3><div class="lvl">Weekly boss &middot; lord of storm and chaos</div><div class="hp"><i id="hpBoss"></i></div></div>
+    </div>
+    <p class="inventory"><strong>Anita's real inventory:</strong> <span id="inventoryList">Golden Moon Relic (relic 1 of 7) &middot; The Golem's Heart, a golden sword with a clay heart in the pommel (won in Episode 6)</span></p>
+    <div class="boss-log" id="bossLog" aria-live="polite"><p>The gate is quiet. Press the button and the weekly boss fight begins.</p></div>
+    <div class="boss-controls">
+      <button type="button" class="dir-copy" id="bossStart">Start the boss fight</button>
+      <button type="button" class="dir-copy" id="bossReplay" hidden>Replay the fight</button>
     </div>
   </div>
 </section>
@@ -585,31 +632,54 @@ var io=new IntersectionObserver(function(entries){
 document.querySelectorAll('[data-w]').forEach(function(el){io.observe(el)});
 
 (function(){
+  var SUBS={
+    'Art':[['paint','Paint','Something dark and new on canvas.'],['draw','Draw','Ink, paper, candlelight.'],['photo','Photo','She hunts one perfect frame.']],
+    'Music':[['record-hunt','Record Hunt','Band and album named out loud.'],['live-gig','Live Gig','Front row, loud and close.'],['guitar','Guitar','Her own strings, her own riff.']],
+    'Travel':[['city','City','A secret city, two selfie views.'],['nature','Nature','Wild place, no map needed.'],['night','Night','The place after dark.']],
+    'Cooking':[['bake','Bake','Warm from her own oven.'],['spicy','Spicy','Heat, courage, spoon dancing.'],['sweet','Sweet','A dessert worth the quest.']],
+    'Reading':[['horror','Horror','Read in the dark, obviously.'],['history','History','Old pages, older secrets.'],['poetry','Poetry','Verses under the red lamp.']],
+    'RPG Quest':[['battle','Battle','Face the next opponent.'],['relic','Relic','Hunt the next of the seven.'],['companion','Companion','A friend joins the quest.']]
+  };
   var grid=document.getElementById('dirGrid'); if(!grid) return;
+  var subGrid=document.getElementById('subGrid');
   var result=document.getElementById('dirResult'), word=document.getElementById('dirWord'),
       next=document.getElementById('dirNext'), copy=document.getElementById('dirCopy'),
       copied=document.getElementById('dirCopied');
-  function record(btn){
-    var key=btn.dataset.dir.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+  function keyOf(cat,sub){return cat.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+sub;}
+  function record(cat,sub,label){
+    var key=keyOf(cat,sub);
     copied.textContent=' Recording...';
     fetch('https://abacus.jasoncameron.dev/hit/anita-epic-diary-directions/'+key)
       .then(function(r){ if(!r.ok) throw new Error('counter'); return r.json(); })
       .then(function(){ copied.textContent=' Recorded in the diary.'; })
       .catch(function(){ copied.textContent=' Leave the word in the comments so it reaches the diary.'; });
   }
-  function choose(btn,focus,shouldRecord){
+  function openSubs(btn){
     grid.querySelectorAll('.dir-btn').forEach(function(b){
       var on=b===btn; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false');
     });
-    word.textContent=btn.dataset.dir.toUpperCase();
-    next.textContent=btn.dataset.next;
-    result.hidden=false; copied.textContent='';
-    try{ localStorage.setItem('anita-direction',JSON.stringify({dir:btn.dataset.dir,at:new Date().toISOString()})); }catch(e){}
-    if(shouldRecord) record(btn);
-    if(focus) btn.focus();
+    var cat=btn.dataset.dir, subs=SUBS[cat]||[];
+    subGrid.innerHTML='';
+    subs.forEach(function(item){
+      var b=document.createElement('button');
+      b.type='button'; b.className='sub-btn'; b.dataset.sub=item[0];
+      b.innerHTML='<strong></strong><span></span>';
+      b.querySelector('strong').textContent=item[1];
+      b.querySelector('span').textContent=item[2];
+      b.addEventListener('click',function(){
+        subGrid.querySelectorAll('.sub-btn').forEach(function(x){x.classList.toggle('active',x===b);});
+        word.textContent=(cat+' \u2014 '+item[1]).toUpperCase();
+        next.textContent=item[2];
+        result.hidden=false; copied.textContent='';
+        try{ localStorage.setItem('anita-direction',JSON.stringify({dir:cat,sub:item[0],at:new Date().toISOString()})); }catch(e){}
+        record(cat,item[0],item[1]);
+      });
+      subGrid.appendChild(b);
+    });
+    subGrid.hidden=false;
   }
   grid.addEventListener('click',function(e){
-    var btn=e.target.closest('.dir-btn'); if(btn) choose(btn,false,true);
+    var btn=e.target.closest('.dir-btn'); if(btn) openSubs(btn);
   });
   copy.addEventListener('click',function(){
     var text=word.textContent;
@@ -618,13 +688,44 @@ document.querySelectorAll('[data-w]').forEach(function(el){io.observe(el)});
       navigator.clipboard.writeText(text).then(done,function(){ copied.textContent=' '+text; });
     }else{ copied.textContent=' '+text; }
   });
-  try{
-    var saved=JSON.parse(localStorage.getItem('anita-direction')||'null');
-    if(saved&&saved.dir){
-      var btn=grid.querySelector('[data-dir="'+saved.dir+'"]');
-      if(btn) choose(btn,false,false);
+})();
+
+(function(){
+  var startBtn=document.getElementById('bossStart'), replayBtn=document.getElementById('bossReplay');
+  if(!startBtn) return;
+  var log=document.getElementById('bossLog');
+  var fa=document.getElementById('fighterAnita'), fb=document.getElementById('fighterBoss');
+  var hpA=document.getElementById('hpAnita'), hpB=document.getElementById('hpBoss');
+  var running=false;
+  var TURNS=[["a", 18, "Anita raises the Golden Moon Relic. Its light cuts the storm in two."], ["b", 22, "Set answers with a desert wind. Anita holds her ground."], ["a", 26, "The Golem's Heart strikes true \u2014 clay heart against chaos."], ["b", 18, "Lightning splits the gate. Anita is still standing."], ["a", 30, "Golden moon and golden sword together: the guardian staggers."], ["b", 12, "One last gust of storm, weaker now."], ["a", 26, "Final strike. Set kneels, and the gate is hers."]];
+  function line(t){ var p=document.createElement('p'); p.textContent=t; log.appendChild(p); }
+  function run(){
+    if(running) return; running=true;
+    startBtn.hidden=true; replayBtn.hidden=true;
+    log.innerHTML=''; hpA.style.width='100%'; hpB.style.width='100%';
+    fa.className='fighter'; fb.className='fighter boss';
+    var a=100,b=100,i=0;
+    function step(){
+      if(i>=TURNS.length){
+        line(b<=0?'Victory. The gate opens, and the diary turns the page.':'The guardian still stands. Next week, Anita returns stronger.');
+        replayBtn.hidden=false; running=false; return;
+      }
+      var t=TURNS[i++];
+      var atk=t[0]==='a'?fa:fb, def=t[0]==='a'?fb:fa;
+      atk.classList.add('lunge');
+      setTimeout(function(){
+        atk.classList.remove('lunge'); def.classList.add('hit');
+        if(t[0]==='a'){ b=Math.max(0,b-t[1]); hpB.style.width=b+'%'; }
+        else{ a=Math.max(0,a-t[1]); hpA.style.width=a+'%'; }
+        line(t[2]);
+        setTimeout(function(){ def.classList.remove('hit'); step(); },650);
+      },420);
     }
-  }catch(e){}
+    line('The gate opens. Set, lord of storm and chaos, guards the way.');
+    setTimeout(step,700);
+  }
+  startBtn.addEventListener('click',run);
+  replayBtn.addEventListener('click',run);
 })();
 </script>
 </body>
